@@ -5,6 +5,7 @@ import os
 import requests
 import time
 import subprocess
+from pathlib import Path
 
 load_dotenv()
 
@@ -44,7 +45,7 @@ def run(playwright: Playwright) -> None:
     page.goto("https://www.ilpost.it/podcasts/tienimi-bordone/")
 
     # Get most recent item
-    episode_url = page.locator("[class^='_episode-item_'] a").first.get_attribute("href")
+    episode_url = page.locator("h3[class*='episode-item__title'] a").first.get_attribute("href")
     print(f"Found most recent episode: {episode_url}")
 
     page.goto(episode_url)
@@ -67,8 +68,10 @@ def run(playwright: Playwright) -> None:
 
     print("Downloading episode...")
     response = requests.get(episode_url)
-    os.makedirs("podcasts", exist_ok=True)
-    with open(os.path.join("podcasts", "Bordone.mp3"), "wb") as f:
+
+    podcasts_dir = Path.home() / "podcasts"
+    podcasts_dir.mkdir(parents=True, exist_ok=True)
+    with open(podcasts_dir / "Bordone.mp3", "wb") as f:
         f.write(response.content)
 
 

@@ -6,6 +6,8 @@ import os
 import requests
 import time
 import subprocess
+from datetime import date
+from pathlib import Path
 
 load_dotenv()
 
@@ -65,7 +67,7 @@ def run(playwright: Playwright) -> bool:
 
     # Get most recent item
     try:
-        episode_url = page.locator("[class^='_episode-item_'] a").first.get_attribute("href")
+        episode_url = page.locator("h3[class*='episode-item__title'] a").first.get_attribute("href")
         send_to_log(f"Found most recent episode: {episode_url}")
         page.goto(episode_url)
         page.wait_for_timeout(2000)  # waits 2 seconds
@@ -76,24 +78,22 @@ def run(playwright: Playwright) -> bool:
         error_to_log("Error finding episode url, quitting...")
         exit(1)
 
-    # Check if this episode has been downloaded already
-    if os.path.isfile("lastMorning.txt"):
-        with open("lastMorning.txt", "r") as f:
-            lastMorning = f.read().strip()
-        if lastMorning == episode_url:
-            send_to_log("This mp3 is not new")
-            return False
+    # Check if episode is from today
+    today_string = date.today().strftime("%Y/%m/%d")
+    if today_string not in episode_url:
+        send_to_log(f"This mp3 is not from {today_string}")
+        return False
+    else:
+        send_to_log(f"Url contains {today_string}")
 
     send_to_log("New episode found! Downloading...")
     response = requests.get(episode_url)
     response.raise_for_status()
 
-    os.makedirs("podcasts", exist_ok=True)
-    with open(os.path.join("podcasts", "Morning.mp3"), "wb") as f:
+    podcasts_dir = Path.home() / "podcasts"
+    podcasts_dir.mkdir(parents=True, exist_ok=True)
+    with open(podcasts_dir / "Morning.mp3", "wb") as f:
         f.write(response.content)
-
-    with open("lastMorning.txt", "w") as f:
-        f.write(episode_url)
     
     send_to_log("Done!")
     return True
