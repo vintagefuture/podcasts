@@ -95,7 +95,7 @@ if __name__ == "__main__":
                 '-u', 'nedo:rutles',
                 '-d', 'New episode of Bordone is ready',
                 '-H', 'Click: http://192.168.0.91:8010/Bordone.mp3',
-                'https://ntfy.542646.xyz/newPodcast'
+                'https://ntfy.piwynd.duckdns.org/newPodcast'
             ], capture_output=True, text=True)
             break
         else:

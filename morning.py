@@ -114,7 +114,7 @@ if __name__ == "__main__":
                 'curl',
                 '-u', 'nedo:rutles',
                 '-d', 'New episode of Morning is ready',
-                'https://ntfy.542646.xyz/newPodcast'
+                'https://ntfy.piwynd.duckdns.org/newPodcast'
             ], capture_output=True, text=True)
             break
         else:
